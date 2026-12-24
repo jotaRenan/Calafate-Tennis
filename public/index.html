@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin • Confraternização Fast Calafate</title>
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+  <div id="admin-root" class="admin-shell">
+    <!-- Top Header — Deep Roland-Garros Pine + Terre Battue Clay Stripe -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div id="admin-crest-slot" class="brand-mark" aria-hidden="true"></div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 id="hdr-title">Confraternização Fast Calafate</h1>
+            <span id="hdr-progress" class="pill pill-hdr-progress tabular">0/16</span>
+          </div>
+          <p id="hdr-subtitle" class="brand-sub">Mesa de Controle • Monitor 1</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="sync-status-pill" class="sync-pill" title="Status de sincronização">
+          <span class="sync-dot"></span>
+          <span id="sync-label">SINCRONIZADO</span>
+          <span class="sync-divider">•</span>
+          <span id="sync-clients">0 placares</span>
+        </div>
+
+        <button id="btn-open-scoreboard" class="btn btn-tv" type="button">
+          <span class="btn-icon">📺</span>
+          <span id="lbl-open-scoreboard">Abrir Placar (2º Monitor)</span>
+        </button>
+
+        <button id="btn-lang-toggle" class="btn btn-topbar-ghost btn-sm" type="button" title="PT / EN">PT</button>
+        <button id="btn-theme-toggle" class="btn btn-topbar-ghost btn-sm" type="button" title="Alternar tema">🌙</button>
+      </div>
+    </header>
+
+    <!-- Primary Navigation -->
+    <nav class="nav-rail" id="nav-tabs" aria-label="Workspace navigation"></nav>
+
+    <!-- Main Dynamic Workspace -->
+    <main id="workspace" class="workspace"></main>
+  </div>
+
+  <!-- Modal Container -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modal-card" class="modal-card"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script type="module" src="/js/admin-app.js"></script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+/* ==========================================================================
+   ROLAND-GARROS INSPIRED DESIGN SYSTEM — CONFRATERNIZAÇÃO FAST CALAFATE
+   Authentic Parisian Clay-Court Broadcast & Editorial Identity
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Montserrat:wght@500;600;700;800;900&family=Playfair+Display:wght@600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap');
+
+:root {
+  /* Authentic Roland-Garros Core Palette */
+  --rg-pine-950: #002E21;
+  --rg-pine-900: #004330;
+  --rg-pine-800: #004E38;  /* Signature dark scoreboard plate */
+  --rg-pine-700: #066046;
+  --rg-emerald: #1A9E5C;   /* Signature bright emerald Games column */
+  --rg-emerald-bright: #22B068;
+
+  --rg-clay-700: #9E3814;
+  --rg-clay-600: #BA451B;
+  --rg-clay-500: #D15422;  /* Signature Terre Battue red clay */
+  --rg-clay-400: #E46B34;
+  --rg-clay-100: #FBECE4;
+
+  --rg-white: #FFFFFF;     /* Signature crisp white Points column */
+  --rg-chalk: #F5F2EB;     /* Warm Parisian court chalk */
+  --rg-cream: #EDE8DC;
+  --rg-gold: #C8A44D;      /* Subtle Rolex/championship metallic gold */
+  --rg-gold-light: #F3E5B8;
+  --rg-ink: #10261E;       /* Deep forest charcoal for white cells */
+
+  /* Admin Daylight Surfaces (Roland-Garros Umpire Desk) */
+  --bg-app: #F4F0E7;
+  --bg-surface: #FFFFFF;
+  --bg-surface-2: #FAF8F3;
+  --bg-surface-3: #ECE7DB;
+  --border-subtle: rgba(0, 78, 56, 0.13);
+  --border-strong: rgba(0, 78, 56, 0.26);
+  --text-primary: #0F261E;
+  --text-secondary: #3E574D;
+  --text-muted: #6C8077;
+
+  /* Semantic */
+  --danger: #C53030;
+  --danger-bg: rgba(197, 48, 48, 0.1);
+  --success: #168A4F;
+  --success-bg: rgba(26, 158, 92, 0.12);
+  --warning: #B45309;
+  --warning-bg: rgba(209, 84, 34, 0.13);
+
+  /* Typography */
+  --font-serif: 'Cinzel', 'Playfair Display', Georgia, serif;
+  --font-display: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Montserrat', monospace;
+
+  /* Crisp Broadcast Geometry (sharper, more architectural than generic rounded SaaS) */
+  --radius-xs: 3px;
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 2px 6px rgba(0, 46, 33, 0.07);
+  --shadow-md: 0 8px 24px rgba(0, 46, 33, 0.11);
+  --shadow-lg: 0 18px 46px rgba(0, 30, 21, 0.22);
+}
+
+/* Night Session on Chatrier — Optional Admin Dark Mode */
+[data-theme="dark"] {
+  --bg-app: #062118;
+  --bg-surface: #0A3024;
+  --bg-surface-2: #0F3B2D;
+  --bg-surface-3: #154A39;
+  --border-subtle: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.24);
+  --text-primary: #F7F5EE;
+  --text-secondary: #BDD1C8;
+  --text-muted: #84A397;
+  --shadow-sm: 0 3px 10px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+
+@keyframes scorePop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+
+@keyframes rgBannerPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.45); }
+  50% { box-shadow: 0 0 22px 4px rgba(255, 255, 255, 0.28); }
+}
+
+@keyframes serveSlashPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.65; }
+}

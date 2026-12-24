@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Placar Oficial • Confraternização Fast Calafate</title>
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/scoreboard.css" />
+</head>
+<body>
+  <!-- Authentic Terre Battue Clay Stadium Canvas (Philippe-Chatrier inspired) -->
+  <div class="rg-clay-backdrop" aria-hidden="true">
+    <svg class="rg-clay-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="claySun" cx="50%" cy="18%" r="72%">
+          <stop offset="0%" stop-color="#E86D36" stop-opacity="0.9" />
+          <stop offset="52%" stop-color="#C94E1F" stop-opacity="0.96" />
+          <stop offset="100%" stop-color="#8B2F0E" stop-opacity="1" />
+        </radialGradient>
+        <filter id="clayGrain" x="0%" y="0%" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="3" stitchTiles="stitch" result="noise" />
+          <feColorMatrix type="saturate" values="0" in="noise" result="mono" />
+          <feComponentTransfer in="mono" result="soft">
+            <feFuncA type="linear" slope="0.09" />
+          </feComponentTransfer>
+        </filter>
+      </defs>
+      <rect width="1600" height="900" fill="url(#claySun)" />
+      <!-- Sweeping subtle clay-court baselines & service lines -->
+      <g stroke="rgba(255,255,255,0.12)" stroke-width="2.2" fill="none">
+        <line x1="0" y1="150" x2="1600" y2="150" />
+        <line x1="0" y1="770" x2="1600" y2="770" />
+        <line x1="800" y1="150" x2="800" y2="770" stroke-dasharray="10 10" opacity="0.6" />
+        <path d="M -80,820 Q 420,520 1680,680" stroke="rgba(255,255,255,0.08)" stroke-width="4" />
+        <path d="M -80,260 Q 760,120 1680,320" stroke="rgba(255,255,255,0.07)" stroke-width="3" />
+      </g>
+      <rect width="1600" height="900" filter="url(#clayGrain)" />
+    </svg>
+  </div>
+
+  <!-- Confetti Canvas for Match Victories -->
+  <canvas id="confetti-canvas" class="confetti-canvas"></canvas>
+
+  <div class="tv-shell">
+    <!-- Philippe-Chatrier White Top Frame Strip + Centered Emerald Notch -->
+    <header class="rg-top-frame">
+      <div class="rg-frame-left">
+        <div id="tv-crest-slot" class="rg-crest-wrap"></div>
+        <div class="rg-brand-stack">
+          <h1 id="tv-title" class="rg-serif-title">CONFRATERNIZAÇÃO FAST CALAFATE</h1>
+          <div class="rg-brand-meta">
+            <span id="tv-rules-pill" class="rg-rules-tag">6 GAMES • NO-AD • SEM TIEBREAK</span>
+            <span class="rg-meta-sep">•</span>
+            <span id="tv-progress-text" class="tabular">0 de 16 jogos</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Iconic Philippe-Chatrier Centered Emerald Stadium Notch -->
+      <div class="rg-center-notch" aria-label="Status da Partida">
+        <span id="tv-notch-label" class="rg-notch-kicker">QUADRA 1</span>
+        <span id="tv-notch-main" class="rg-notch-value tabular">00:00</span>
+      </div>
+
+      <div class="rg-frame-right">
+        <div class="rg-court-label">
+          <span id="tv-court-name">QUADRA 1 • FAST CALAFATE</span>
+          <span id="tv-clock" class="rg-clock-val tabular">--:--</span>
+        </div>
+        <div class="tv-controls">
+          <button id="btn-tv-sound" class="tv-ctrl-btn" type="button" title="Som">🔊</button>
+          <button id="btn-tv-fullscreen" class="tv-ctrl-btn" type="button">⛶ Tela Cheia</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Live Announcement Ribbon (White + Pine + Clay Grand Slam Notice) -->
+    <div id="tv-announcement-bar" class="tv-announcement hidden">
+      <span id="tv-ann-badge" class="tv-ann-badge">AVISO</span>
+      <span id="tv-ann-text" class="tv-ann-text"></span>
+    </div>
+
+    <!-- Main Broadcast Stage -->
+    <main id="tv-stage" class="tv-stage"></main>
+
+    <!-- Crisp White & Deep Pine Broadcast Ticker -->
+    <footer id="tv-ticker" class="tv-ticker"></footer>
+  </div>
+
+  <!-- Match Winner Celebration Overlay -->
+  <div id="celebration-overlay" class="celebration-overlay hidden"></div>
+
+  <script type="module" src="/js/scoreboard-app.js"></script>
+</body>
+</html>

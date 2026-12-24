@@ -308,15 +308,35 @@ function renderBroadcastScene() {
     ? renderRow("B", groupB, playersB, match.gamesB, match.pointsB) + renderRow("A", groupA, playersA, match.gamesA, match.pointsA)
     : renderRow("A", groupA, playersA, match.gamesA, match.pointsA) + renderRow("B", groupB, playersB, match.gamesB, match.pointsB);
 
-  const gameRibbon =
+  const topGroup = match.sidesSwapped ? groupB : groupA;
+  const botGroup = match.sidesSwapped ? groupA : groupB;
+  const topSide = match.sidesSwapped ? "B" : "A";
+  const botSide = match.sidesSwapped ? "A" : "B";
+
+  const momentumHtml =
     match.gameLog && match.gameLog.length
-      ? match.gameLog
-          .map((g) => {
-            const grp = g.winner === "A" ? groupA : groupB;
-            return `<span class="rg-game-chip ${g.decidingPoint ? "deciding" : ""}"><span class="group-dot" style="background:${grp.color}"></span>#${g.gameNum} ${escapeHtml(grp.shortName)} (${g.scoreAfter})${g.decidingPoint ? "⚡" : ""}</span>`;
-          })
-          .join("")
-      : `<span class="rg-footer-brand">FAST CALAFATE • BELO HORIZONTE</span>`;
+      ? `
+        <div class="rg-momentum" aria-label="Sequência de games">
+          <div class="rg-momentum-labels">
+            <span style="color:${topGroup.color}">${escapeHtml(topGroup.shortName)}</span>
+            <span style="color:${botGroup.color}">${escapeHtml(botGroup.shortName)}</span>
+          </div>
+          <div class="rg-momentum-cols">
+            ${match.gameLog
+              .map(
+                (g) => `
+                <div class="rg-mcol ${g.decidingPoint ? "is-noad" : ""}" title="Game ${g.gameNum}: ${escapeHtml(g.scoreAfter)}${g.decidingPoint ? " (NO-AD)" : ""}">
+                  <span class="rg-mbar ${g.winner === topSide ? "won" : ""}" style="${g.winner === topSide ? `background:${topGroup.color}` : ""}"></span>
+                  <span class="rg-mnum tabular">${g.gameNum}</span>
+                  <span class="rg-mbar ${g.winner === botSide ? "won" : ""}" style="${g.winner === botSide ? `background:${botGroup.color}` : ""}"></span>
+                </div>
+              `
+              )
+              .join("")}
+          </div>
+        </div>
+      `
+      : "";
 
   const standingsHtml = standings
     .map(
@@ -355,7 +375,8 @@ function renderBroadcastScene() {
         </div>
 
         <div class="rg-board-footer">
-          <div class="rg-footer-ribbon">${gameRibbon}</div>
+          <span class="rg-footer-brand">FAST CALAFATE • BELO HORIZONTE</span>
+          ${momentumHtml}
           <div class="rg-footer-right">
             <span class="rg-gold-crown">♛</span>
             <span>FAST CALAFATE</span>

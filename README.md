@@ -22,7 +22,14 @@ Aplicação web em tempo real para acompanhamento de torneios de tênis em dupla
 - **Sem tiebreak:** a primeira dupla a completar 6 games vence.
 - **Pontuação:** `1 ponto` por vitória do grupo (desempate: **Saldo de Games** → **Games Pró**).
 
-## 🚀 Como Executar
+## 🌐 Acesso Online (GitHub Pages)
+
+- **Monitor 1 (Admin):** https://jotarenan.github.io/Calafate-Tennis/
+- **Monitor 2 (Placar TV):** https://jotarenan.github.io/Calafate-Tennis/scoreboard.html
+
+No GitHub Pages, todos os dados ficam salvos automaticamente no `localStorage` do dispositivo e sincronizam em tempo real entre as abas/janelas dos dois monitores via `BroadcastChannel`.
+
+## 🚀 Como Executar Localmente (Opcional — Multi-dispositivo no Wi-Fi)
 
 Requisitos: apenas **Python 3** (nativo no macOS/Linux).
 

@@ -1,7 +1,7 @@
 /**
  * Dual-Layer Real-Time Sync Client
- * Layer 1: Python Server SSE (/api/events) + REST (/api/state) -> Multi-monitor + Multi-device Wi-Fi + Disk Persistence
- * Layer 2: BroadcastChannel + localStorage -> Instant same-browser fallback even offline
+ * Layer 1 (when running server.py): SSE (/api/events) + REST (/api/state) -> Multi-device Wi-Fi + Disk Persistence
+ * Layer 2 (GitHub Pages / Static / Offline): localStorage persistence + BroadcastChannel real-time 2nd-monitor sync
  */
 
 import { createInitialTournamentState } from "./seed-data.js";
@@ -9,14 +9,23 @@ import { createInitialTournamentState } from "./seed-data.js";
 const STORAGE_KEY = "fast_calafate_tournament_state_v1";
 const CHANNEL_NAME = "fast_calafate_live_sync_v1";
 
+function isStaticHosting() {
+  const { protocol, hostname } = window.location;
+  if (protocol !== "http:" && protocol !== "https:") return true;
+  return hostname.endsWith(".github.io") || hostname === "github.io";
+}
+
 export class SyncClient {
   constructor({ role = "admin", onState, onPresence, onConnection }) {
     this.role = role;
+    this.tabId = `${role}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     this.onState = onState || (() => {});
     this.onPresence = onPresence || (() => {});
     this.onConnection = onConnection || (() => {});
     this.state = null;
     this.mode = "local"; // 'server' | 'local'
+    this.serverAvailable = false;
+    this.peerScoreboards = new Set();
     this.clients = { total: 1, scoreboards: role === "scoreboard" ? 1 : 0, admins: role === "admin" ? 1 : 0 };
     this.channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL_NAME) : null;
     this.eventSource = null;
@@ -24,20 +33,47 @@ export class SyncClient {
     this._setupLocalSync();
   }
 
+  _emitLocalPresence() {
+    if (this.mode === "server") return;
+    const sbCount = this.role === "scoreboard" ? this.peerScoreboards.size + 1 : this.peerScoreboards.size;
+    this.clients = {
+      total: sbCount + 1,
+      scoreboards: sbCount,
+      admins: this.role === "admin" ? 1 : 1,
+    };
+    this.onPresence(this.clients);
+  }
+
   _setupLocalSync() {
     if (this.channel) {
       this.channel.onmessage = (event) => {
         const msg = event.data;
-        if (!msg) return;
+        if (!msg || msg.tabId === this.tabId) return;
+
         if (msg.type === "state" && msg.state) {
           this._applyIncomingState(msg.state);
-        } else if (msg.type === "ping" && this.role === "scoreboard") {
-          this.channel.postMessage({ type: "pong", role: "scoreboard" });
-        } else if (msg.type === "pong" && this.role === "admin" && this.mode === "local") {
-          this.clients = { total: 2, scoreboards: 1, admins: 1 };
-          this.onPresence(this.clients);
+        } else if (msg.type === "ping") {
+          this.channel.postMessage({ type: "pong", role: this.role, tabId: this.tabId });
+          if (this.role === "admin" && this.state && msg.role === "scoreboard") {
+            this.channel.postMessage({ type: "state", state: this.state, tabId: this.tabId });
+          }
+        } else if ((msg.type === "pong" || msg.type === "hello") && msg.role === "scoreboard") {
+          this.peerScoreboards.add(msg.tabId);
+          this._emitLocalPresence();
+          if (this.role === "admin" && this.state) {
+            this.channel.postMessage({ type: "state", state: this.state, tabId: this.tabId });
+          }
+        } else if (msg.type === "bye" && msg.role === "scoreboard") {
+          this.peerScoreboards.delete(msg.tabId);
+          this._emitLocalPresence();
         }
       };
+
+      window.addEventListener("beforeunload", () => {
+        try {
+          this.channel.postMessage({ type: "bye", role: this.role, tabId: this.tabId });
+        } catch (_) {}
+      });
     }
 
     window.addEventListener("storage", (event) => {
@@ -76,30 +112,45 @@ export class SyncClient {
         }
       }
     } catch (_) {}
-    return createInitialTournamentState();
+    const seeded = createInitialTournamentState();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
+    } catch (_) {}
+    return seeded;
+  }
+
+  _announceLocalPresence() {
+    if (!this.channel) return;
+    if (this.role === "scoreboard") {
+      this.channel.postMessage({ type: "hello", role: "scoreboard", tabId: this.tabId });
+      this.channel.postMessage({ type: "ping", role: "scoreboard", tabId: this.tabId });
+    } else {
+      this.channel.postMessage({ type: "ping", role: "admin", tabId: this.tabId });
+    }
+    this._emitLocalPresence();
   }
 
   async init() {
-    // Load local state immediately for zero-flicker paint
+    // Load localStorage state immediately for zero-flicker paint
     const localInitial = this._loadLocalOrSeed();
     this.state = localInitial;
     this.onState(this.state);
 
-    // Try connecting to the real-time SSE backend
-    const isHttp = window.location.protocol === "http:" || window.location.protocol === "https:";
-    if (!isHttp) {
+    // On GitHub Pages or static file hosting, skip backend API calls completely
+    if (isStaticHosting()) {
       this.mode = "local";
+      this.serverAvailable = false;
       this.onConnection("local");
-      if (this.channel && this.role === "admin") {
-        this.channel.postMessage({ type: "ping" });
-      }
+      this._announceLocalPresence();
       return this.state;
     }
 
     try {
       const res = await fetch("/api/state", { cache: "no-store" });
-      if (res.ok) {
+      const contentType = res.headers.get("content-type") || "";
+      if (res.ok && contentType.includes("application/json")) {
         const data = await res.json();
+        this.serverAvailable = true;
         if (data.clients) {
           this.clients = data.clients;
           this.onPresence(this.clients);
@@ -111,7 +162,6 @@ export class SyncClient {
           } catch (_) {}
           this.onState(this.state);
         } else if (this.role === "admin") {
-          // Seed server with initial tournament state on first boot
           await this.pushState(this.state, { immediate: true });
         }
         this.mode = "server";
@@ -120,10 +170,13 @@ export class SyncClient {
         return this.state;
       }
     } catch (_) {
-      this.mode = "local";
-      this.onConnection("local");
+      // Fall through to pure localStorage + BroadcastChannel mode
     }
 
+    this.mode = "local";
+    this.serverAvailable = false;
+    this.onConnection("local");
+    this._announceLocalPresence();
     return this.state;
   }
 
@@ -154,7 +207,6 @@ export class SyncClient {
     };
 
     es.onerror = () => {
-      // Browser auto-reconnects SSE; notify UI briefly
       this.onConnection("reconnecting");
     };
   }
@@ -164,17 +216,18 @@ export class SyncClient {
     nextState._updatedAt = Date.now();
     this.state = nextState;
 
-    // 1. Instant local mirror for same-browser 2nd monitor
+    // 1. Always persist to device localStorage + instant BroadcastChannel sync to 2nd Monitor
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
     } catch (_) {}
     if (this.channel) {
-      this.channel.postMessage({ type: "state", state: nextState });
+      this.channel.postMessage({ type: "state", state: nextState, tabId: this.tabId });
     }
 
-    // 2. Persist & broadcast via Python SSE server
+    // 2. If running with local Python SSE server, also sync to disk & Wi-Fi devices
+    if (!this.serverAvailable) return;
+
     const doPost = async () => {
-      if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return;
       try {
         const res = await fetch("/api/state", {
           method: "POST",
@@ -208,15 +261,28 @@ export class SyncClient {
   }
 
   async fetchNetworkInfo() {
+    const fallbackBase = new URL("./", window.location.href).href;
+    const fallbackScoreboard = new URL("scoreboard.html", window.location.href).href;
+
+    if (!this.serverAvailable) {
+      return {
+        localUrl: fallbackBase,
+        scoreboardLocalUrl: fallbackScoreboard,
+        lanUrl: fallbackBase,
+        scoreboardLanUrl: fallbackScoreboard,
+      };
+    }
+
     try {
       const res = await fetch("/api/network", { cache: "no-store" });
-      if (res.ok) return await res.json();
+      const contentType = res.headers.get("content-type") || "";
+      if (res.ok && contentType.includes("application/json")) return await res.json();
     } catch (_) {}
     return {
-      localUrl: window.location.origin,
-      scoreboardLocalUrl: `${window.location.origin}/scoreboard.html`,
-      lanUrl: window.location.origin,
-      scoreboardLanUrl: `${window.location.origin}/scoreboard.html`,
+      localUrl: fallbackBase,
+      scoreboardLocalUrl: fallbackScoreboard,
+      lanUrl: fallbackBase,
+      scoreboardLanUrl: fallbackScoreboard,
     };
   }
 }

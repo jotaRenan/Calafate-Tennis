@@ -104,7 +104,7 @@ async function commitState(toastMsg = null) {
 }
 
 function openSecondMonitorWindow() {
-  const url = "/scoreboard.html";
+  const url = new URL("scoreboard.html", window.location.href).href;
   if (scoreboardWindow && !scoreboardWindow.closed) {
     scoreboardWindow.focus();
     return;
@@ -929,8 +929,9 @@ function renderDirectorTab() {
     { id: "intermission", icon: "📢", label: t.director.scenes.intermission },
   ];
 
-  const lanUrl = networkInfo?.scoreboardLanUrl || `${window.location.origin}/scoreboard.html`;
-  const localUrl = networkInfo?.scoreboardLocalUrl || `${window.location.origin}/scoreboard.html`;
+  const defaultScoreboardUrl = new URL("scoreboard.html", window.location.href).href;
+  const lanUrl = networkInfo?.scoreboardLanUrl || defaultScoreboardUrl;
+  const localUrl = networkInfo?.scoreboardLocalUrl || defaultScoreboardUrl;
 
   return `
     <div class="director-grid">
